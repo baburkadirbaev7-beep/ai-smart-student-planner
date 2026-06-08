@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyAI — Smart Student Planner</title>
+  <meta name="description" content="AI-powered student planner with multi-language support (EN, RU, UZ) and dark/light theme. Manage tasks, track study sessions, and get personalised AI study help." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <!-- Intro.js — interactive onboarding tour library -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intro.js@7.2.0/minified/introjs.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intro.js@7.2.0/themes/introjs-dark.css" />
+
+  <!-- Apply theme before page renders to prevent flash -->
+  <script>
+    (function() {
+      const t = localStorage.getItem('studyai_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- AUTH SCREEN                                               -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="authScreen" style="display:none">
+    <div class="auth-bg">
+      <div class="auth-orb auth-orb-1"></div>
+      <div class="auth-orb auth-orb-2"></div>
+      <div class="auth-orb auth-orb-3"></div>
+    </div>
+
+    <div class="auth-card">
+      <!-- Logo -->
+      <div class="auth-logo">
+        <span class="auth-logo-icon">✦</span>
+        <div>
+          <div class="auth-logo-title">StudyAI</div>
+          <div class="auth-logo-sub" data-i18n="app_tagline">Your AI-Powered Academic Companion</div>
+        </div>
+      </div>
+
+      <!-- Controls row: lang switcher + theme toggle -->
+      <div class="auth-controls-row">
+        <div class="lang-switcher auth-lang">
+          <button class="lang-btn active" data-lang="en" aria-label="English">EN</button>
+          <button class="lang-btn" data-lang="ru" aria-label="Русский">RU</button>
+          <button class="lang-btn" data-lang="uz" aria-label="O'zbek">UZ</button>
+        </div>
+        <button class="theme-toggle-btn" aria-label="Toggle theme" title="Toggle theme">☀️</button>
+      </div>
+
+      <!-- Auth tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" data-i18n="login_tab">Login</button>
+        <button class="auth-tab" id="registerTab" data-i18n="register_tab">Register</button>
+      </div>
+
+      <!-- Error message -->
+      <div class="auth-error" id="authError" style="display:none" role="alert"></div>
+
+      <!-- ── EMAIL VERIFICATION BANNER ── -->
+      <div class="auth-verify-banner" id="verifyBanner" style="display:none">
+        <span class="verify-icon">📬</span>
+        <div>
+          <strong data-i18n="verify_banner_title">Check your inbox!</strong>
+          <p data-i18n="verify_banner_text">We've sent a verification link to your email. Click it to activate your account.</p>
+        </div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" autocomplete="on">
+        <div class="auth-field">
+          <label class="auth-label" for="loginEmail" data-i18n="email_label">Email</label>
+          <input class="auth-input" id="loginEmail" type="email"
+            data-i18n-placeholder="email_ph" placeholder="Enter your email"
+            autocomplete="email" required />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="loginPassword" data-i18n="password_label">Password</label>
+          <input class="auth-input" id="loginPassword" type="password"
+            data-i18n-placeholder="password_ph" placeholder="Enter your password"
+            autocomplete="current-password" required />
+          <div style="text-align: right; margin-top: 4px;">
+            <a href="#" id="switchToForgot" style="font-size: 12px; color: var(--indigo, #6366f1); text-decoration: none; opacity: 0.8; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8" data-i18n="forgot_pw_link">Forgot Password?</a>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-full auth-submit-btn"
+          id="loginSubmitBtn" data-i18n="login_btn">Login</button>
+        <p class="auth-switch">
+          <a href="#" id="switchToRegister" data-i18n="switch_to_reg">Don't have an account? Register</a>
+        </p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" style="display:none" autocomplete="on">
+        <div class="auth-field">
+          <label class="auth-label" for="regFullName" data-i18n="full_name_label">Full Name</label>
+          <input class="auth-input" id="regFullName" type="text"
+            data-i18n-placeholder="full_name_ph" placeholder="Enter your full name"
+            autocomplete="name" required minlength="2" maxlength="100" />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="regEmail" data-i18n="email_label">Email</label>
+          <input class="auth-input" id="regEmail" type="email"
+            data-i18n-placeholder="email_ph" placeholder="Enter your email"
+            autocomplete="email" required />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="regPassword" data-i18n="password_label">Password</label>
+          <input class="auth-input" id="regPassword" type="password"
+            data-i18n-placeholder="password_min_ph" placeholder="Min 6 characters"
+            autocomplete="new-password" required minlength="6" />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="regConfirm" data-i18n="confirm_pw_label">Confirm Password</label>
+          <input class="auth-input" id="regConfirm" type="password"
+            data-i18n-placeholder="confirm_pw_ph" placeholder="Repeat your password"
+            autocomplete="new-password" required minlength="6" />
+        </div>
+        <button type="submit" class="btn btn-primary w-full auth-submit-btn"
+          id="registerSubmitBtn" data-i18n="register_btn">Create Account</button>
+        <p class="auth-switch">
+          <a href="#" id="switchToLogin" data-i18n="switch_to_login">Already have an account? Login</a>
+        </p>
+      </form>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <form id="forgotForm" style="display:none" autocomplete="on">
+        <h3 style="margin-bottom: 8px; font-size: 18px; color: var(--text-primary);" data-i18n="forgot_title">Forgot Password</h3>
+        <p style="margin-bottom: 20px; font-size: 13px; color: var(--text-muted); line-height: 1.5;" data-i18n="forgot_subtitle">Enter your email address and we'll send you a link to reset your password.</p>
+        
+        <div class="auth-field">
+          <label class="auth-label" for="forgotEmail" data-i18n="email_label">Email</label>
+          <input class="auth-input" id="forgotEmail" type="email"
+            data-i18n-placeholder="email_ph" placeholder="Enter your email"
+            autocomplete="email" required />
+        </div>
+        <button type="submit" class="btn btn-primary w-full auth-submit-btn"
+          id="forgotSubmitBtn" data-i18n="forgot_submit_btn">Send Reset Link</button>
+        <p class="auth-switch">
+          <a href="#" id="switchToLoginFromForgot" data-i18n="switch_to_login">Already have an account? Login</a>
+        </p>
+      </form>
+
+      <!-- RESET PASSWORD FORM -->
+      <form id="resetForm" style="display:none" autocomplete="off">
+        <h3 style="margin-bottom: 8px; font-size: 18px; color: var(--text-primary);" data-i18n="reset_title">Reset Password</h3>
+        <p style="margin-bottom: 20px; font-size: 13px; color: var(--text-muted); line-height: 1.5;" data-i18n="reset_subtitle">Enter your new password below to secure your account.</p>
+        
+        <input type="hidden" id="resetTokenInput" />
+        <div class="auth-field">
+          <label class="auth-label" for="resetPassword" data-i18n="new_password_label">New Password</label>
+          <input class="auth-input" id="resetPassword" type="password"
+            data-i18n-placeholder="password_min_ph" placeholder="Min 6 characters"
+            required minlength="6" />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="resetConfirm" data-i18n="confirm_pw_label">Confirm Password</label>
+          <input class="auth-input" id="resetConfirm" type="password"
+            data-i18n-placeholder="confirm_pw_ph" placeholder="Repeat your password"
+            required minlength="6" />
+        </div>
+        <button type="submit" class="btn btn-primary w-full auth-submit-btn"
+          id="resetSubmitBtn" data-i18n="reset_submit_btn">Reset Password</button>
+        <p class="auth-switch">
+          <a href="#" id="switchToLoginFromReset" data-i18n="switch_to_login">Already have an account? Login</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- MAIN APP                                                  -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="app" style="display:none">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">✦</span>
+          <div class="logo-text">
+            <span class="logo-title">StudyAI</span>
+            <span class="logo-sub">Smart Planner</span>
+          </div>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-item active" data-view="dashboard" id="navDashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </a>
+        <a href="#tasks" class="nav-item" data-view="tasks" id="navTasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span data-i18n="nav_tasks">Tasks</span>
+          <span class="badge" id="navTaskBadge" style="display:none"></span>
+        </a>
+        <a href="#subjects" class="nav-item" data-view="subjects" id="navSubjects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span data-i18n="nav_subjects">Subjects</span>
+        </a>
+        <a href="#sessions" class="nav-item" data-view="sessions" id="navTimer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span data-i18n="nav_timer">Study Timer</span>
+        </a>
+        <a href="#ai-chat" class="nav-item" data-view="ai-chat" id="navAI">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span data-i18n="nav_ai">AI Assistant</span>
+          <span class="ai-badge">AI</span>
+        </a>
+        <!-- Help / Guide button -->
+        <button class="nav-item help-guide-btn" id="helpGuideBtn" title="Interactive Tour" aria-label="Start Guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span data-i18n="guide_btn">? Help</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <!-- Language switcher + theme toggle in sidebar -->
+        <div class="sidebar-controls">
+          <div class="lang-switcher sidebar-lang">
+            <button class="lang-btn active" data-lang="en" aria-label="English">EN</button>
+            <button class="lang-btn" data-lang="ru" aria-label="Русский">RU</button>
+            <button class="lang-btn" data-lang="uz" aria-label="O'zbek">UZ</button>
+          </div>
+          <button class="theme-toggle-btn sidebar-theme-btn" aria-label="Toggle theme" title="Toggle theme">☀️</button>
+        </div>
+
+        <div class="user-card">
+          <div class="user-avatar" id="sidebarAvatar">S</div>
+          <div class="user-info">
+            <span class="user-name" id="sidebarUsername">Student</span>
+            <span class="user-email" id="sidebarEmail"></span>
+          </div>
+          <button class="logout-btn" id="logoutBtn"
+            title="Logout" aria-label="Logout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main Content ── -->
+    <main class="main-content" id="mainContent">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="breadcrumb" id="breadcrumb" aria-live="polite">Dashboard</div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-time" id="topbarTime" aria-live="polite"></div>
+          <button class="btn btn-sm btn-ghost" id="quickAddBtn" title="Quick add task">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span data-i18n="quick_add">Quick Add</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Views -->
+      <div class="view-container" id="viewContainer">
+        <div class="loading-screen" id="loadingScreen">
+          <div class="loader-ring"></div>
+          <p>Loading your planner…</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- GLOBAL MODALS                                             -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+
+  <!-- Quick Add Task Modal -->
+  <div class="modal-overlay" id="quickAddModal" role="dialog" aria-modal="true" aria-labelledby="qaModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="qaModalTitle" data-i18n="qa_title">Quick Add Task</h2>
+        <button class="modal-close" id="qaModalClose" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="quickAddForm">
+          <div class="form-group">
+            <label class="form-label" for="qaTitle" data-i18n="task_title_lbl">Task Title *</label>
+            <input class="form-input" id="qaTitle" type="text"
+              data-i18n="task_title_ph" placeholder="e.g. Read Chapter 5" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="qaSubject" data-i18n="task_sub_lbl">Subject</label>
+              <select class="form-input" id="qaSubject">
+                <option value="">— None —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="qaDate" data-i18n="task_date_lbl">Due Date</label>
+              <input class="form-input" id="qaDate" type="date" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qaPriority" data-i18n="task_pri_lbl">Priority</label>
+            <select class="form-input" id="qaPriority">
+              <option value="low" data-i18n="pri_low">Low</option>
+              <option value="medium" selected data-i18n="pri_medium">Medium</option>
+              <option value="high" data-i18n="pri_high">High</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="qaCancelBtn" data-i18n="cancel_btn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="qaSubmitBtn" data-i18n="add_task_btn">+ Add Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts — lang.js must be FIRST (defines window.t()) -->
+  <script src="./js/lang.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/dashboard.js"></script>
+  <script src="./js/tasks.js"></script>
+  <script src="./js/subjects.js"></script>
+  <script src="./js/sessions.js"></script>
+  <script src="./js/ai-chat.js"></script>
+  <!-- Intro.js library (must load before guide.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/intro.js@7.2.0/minified/intro.min.js"></script>
+  <!-- StudyAI onboarding guide -->
+  <script src="./js/guide.js"></script>
+</body>
+</html>
